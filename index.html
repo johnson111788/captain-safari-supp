@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Captain Safari: A World Engine with Pose-Aligned 3D Memory - Supplementary Material</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+
+        :root {
+            --color-bg: #FDFBF7;
+            --color-bg-alt: #F5F1EA;
+            --color-text: #1A1A1A;
+            --color-text-muted: #5C5C5C;
+            --color-accent: #2563EB;
+            --color-accent-light: #DBEAFE;
+            --color-border: #E5E1D8;
+            --font-serif: 'Instrument Serif', Georgia, serif;
+            --font-sans: 'DM Sans', system-ui, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--color-bg);
+            color: var(--color-text);
+            line-height: 1.7;
+            font-size: 17px;
+            overflow-x: hidden;
+        }
+
+        /* Noise texture overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 1.25rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(253, 251, 247, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+
+        .nav-logo {
+            font-family: var(--font-serif);
+            font-size: 1.5rem;
+            font-weight: 400;
+            color: var(--color-text);
+            text-decoration: none;
+            letter-spacing: -0.02em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            transition: color 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--color-text);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 8rem 3rem 4rem;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+            position: relative;
+            z-index: 10;
+        }
+
+        .hero h1 {
+            font-family: var(--font-serif);
+            font-size: clamp(3rem, 7vw, 5.5rem);
+            font-weight: 400;
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+            animation-delay: 0.2s;
+        }
+
+        .hero-venue {
+            font-family: var(--font-serif);
+            font-size: clamp(1.8rem, 4vw, 1.8rem);
+            font-weight: 400;
+            color: var(--color-text);
+            margin-bottom: 1.5rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+            animation-delay: 0.3s;
+        }
+
+        .hero-authors {
+            font-size: 1.1rem;
+            color: var(--color-text);
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+            animation-delay: 0.4s;
+        }
+
+        .hero-affiliations {
+            font-size: 0.95rem;
+            color: var(--color-text-muted);
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+            animation-delay: 0.5s;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+            animation-delay: 0.6s;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--color-text);
+            color: var(--color-bg);
+        }
+
+        .btn-primary:hover {
+            background: #333;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-text);
+            border: 1px solid var(--color-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--color-bg-alt);
+            border-color: var(--color-text-muted);
+        }
+
+        .hero-video-container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            animation: fadeInUp 0.8s ease forwards;
+            animation-delay: 0.8s;
+            border: 1px solid var(--color-border);
+        }
+
+        .hero-video {
+            width: 100%;
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 3rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .section-label {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--color-accent);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .section-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 400;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        /* Abstract Section */
+        #abstract {
+            background: var(--color-bg-alt);
+            max-width: none;
+        }
+
+        .abstract-content {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .abstract-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--color-text-muted);
+            text-align: justify;
+        }
+
+        .abstract-text strong {
+            color: var(--color-text);
+            font-weight: 600;
+        }
+
+        /* Method Section */
+        .method-visual {
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid var(--color-border);
+        }
+
+        .method-visual img {
+            width: 100%;
+            display: block;
+        }
+
+        .method-caption {
+            font-size: 0.95rem;
+            color: var(--color-text-muted);
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Results Section */
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--color-border);
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-video {
+            width: 100%;
+            display: block;
+        }
+
+        .result-info {
+            padding: 1.5rem;
+        }
+
+        .result-prompt {
+            font-size: 0.95rem;
+            color: var(--color-text-muted);
+            line-height: 1.5;
+        }
+
+        .result-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--color-accent);
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .result-trajectory {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .result-trajectory img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+        }
+
+        .result-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* BibTeX */
+        .bibtex-container {
+            background: var(--color-text);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .bibtex-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .bibtex-header span {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .copy-btn {
+            background: var(--color-accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .copy-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .bibtex-code {
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem;
+            color: var(--color-text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--color-border);
+        }
+
+        /* Experimental Results Section */
+        #experimental-analysis {
+            background: var(--color-text);
+            color: var(--color-bg);
+            max-width: none;
+        }
+
+        #experimental-analysis .section-label {
+            color: var(--color-accent-light);
+        }
+
+        #experimental-analysis .section-title {
+            color: var(--color-bg);
+        }
+
+        .results-table {
+            margin-top: 3rem;
+            overflow-x: auto;
+            margin-bottom: 4rem;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .table-caption {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin: 0 auto 1rem auto;
+            max-width: 800px;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        thead {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .model-name {
+            font-weight: 500;
+        }
+
+        .best {
+            font-weight: 700;
+            color: #4ade80;
+            /* Green for best */
+        }
+
+        .second-best {
+            text-decoration: underline;
+            text-decoration-color: rgba(255, 255, 255, 0.5);
+        }
+    
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="#" class="nav-logo">Captain Safari</a>
+        <ul class="nav-links">
+            <li><a href="#comparisons">Comparisons</a></li>
+            <li><a href="#results">Gallery</a></li>
+            <li><a href="https://johnson111788.github.io/open-safari/" target="_blank">Project Page</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero" style="min-height: auto; padding: 8rem 3rem 4rem; justify-content: flex-start;">
+        <div class="hero-content">
+            <h1>Captain Safari: A World Engine with Pose-Aligned 3D Memory</h1>
+            <div class="hero-venue">CVPR 2026 Supplementary Material</div>
+
+            <div class="hero-authors">
+                Yu-Cheng Chou<sup>1</sup>, Xingrui Wang<sup>1</sup>, Yitong Li<sup>2</sup>, Jiahao Wang<sup>1</sup>,
+                Hanting Liu<sup>1</sup>,<br>
+                Cihang Xie<sup>3</sup>, Alan Yuille<sup>1</sup>, Junfei Xiao<sup>1</sup>
+            </div>
+
+            <div class="hero-affiliations">
+                <sup>1</sup>Johns Hopkins University &nbsp; <sup>2</sup>Tsinghua University &nbsp; <sup>3</sup>UC Santa
+                Cruz
+            </div>
+
+            <div class="hero-actions">
+                <a href="https://arxiv.org/abs/2511.22815" class="btn btn-primary" target="_blank">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                        </path>
+                    </svg>
+                    Paper
+                </a>
+                <a href="https://github.com/johnson111788/Captain-Safari" class="btn btn-secondary" target="_blank">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path>
+                    </svg>
+                    Code
+                </a>
+            </div>
+        </div>
+    </header>
+
+    
+
+    <section id="comparisons" style="max-width: none; background: var(--color-text); color: var(--color-bg);">
+        <div class="results-content">
+            <div class="section-header">
+                <span class="section-label" style="color: var(--color-accent-light);">Comparisons</span>
+                <h2 class="section-title" style="color: var(--color-bg);">Qualitative Comparison</h2>
+            </div>
+            <div class="comparison-grid">
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./comparison/b67f708a-0dbb-41e0-8283-c6bb756f6fbc_10_comparison.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <span class="result-label">Prompt</span>
+                    <p class="result-prompt">A swift journey through a verdant forest, capturing the essence of nature in motion.</p>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./comparison/99421ffe-cb3a-477b-b90f-bad484a30b0f_10_comparison.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <span class="result-label">Prompt</span>
+                    <p class="result-prompt">Soaring over rugged terrain towards a distant valley under a bright sky.</p>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./comparison/cb9a1f18-8fee-46bd-a103-24f703696082_10_comparison.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <span class="result-label">Prompt</span>
+                    <p class="result-prompt">Aerial view of a soccer field surrounded by lush green hills and misty cliffs.</p>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./comparison/1cc10a3e-031b-45c5-a15e-040eee648040_5_comparison.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <span class="result-label">Prompt</span>
+                    <p class="result-prompt">A thrilling descent through rugged terrain under a cloudy sky.</p>
+                </div>
+            </div>
+
+        </div>
+        </div>
+    </section>
+
+    <section id="results">
+        <div class="section-header">
+            <span class="section-label">Gallery</span>
+            <h2 class="section-title">Qualitative Results</h2>
+        </div>
+        <div class="results-grid">
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/ef42c13a-e129-42a8-abb2-041074db7982_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/ef42c13a-e129-42a8-abb2-041074db7982_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A serene beach with waves crashing and palm trees lining the shore under a bright blue sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/f4f03bcb-6738-4671-95dc-8a4d17fb1c9c_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/f4f03bcb-6738-4671-95dc-8a4d17fb1c9c_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A serene coastal view unfolds, with the sun casting a bright, sparkling path across the turquoise waters as the camera glides over the rocky shoreline towards a lush green hillside.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/0bb4eeb9-5e17-4743-acd4-fd97379d2353_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/0bb4eeb9-5e17-4743-acd4-fd97379d2353_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view capturing the stunning contrast between rugged cliffs and turquoise waters.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/cf349ee5-6177-4b85-8bb8-24877dbb565b_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/cf349ee5-6177-4b85-8bb8-24877dbb565b_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A thrilling snowmobile ride through a sunlit forest at sunset.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/a8182580-8f07-4031-92aa-bfbbcf0f540c_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/a8182580-8f07-4031-92aa-bfbbcf0f540c_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view soaring over snow-covered mountain peaks under a clear sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/79dd605d-ce01-49d9-8ef6-6d5c56896c94_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/79dd605d-ce01-49d9-8ef6-6d5c56896c94_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Exploring an abandoned, graffiti-covered structure with crumbling walls and overgrown vegetation.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/357ed73c-f2bb-40be-9d91-0294d4238b96_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/357ed73c-f2bb-40be-9d91-0294d4238b96_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of ancient ruins by the sea.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/549f798e-480f-4619-a443-dc89afd9e5df_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/549f798e-480f-4619-a443-dc89afd9e5df_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Exploring ancient ruins under a bright sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/79dd605d-ce01-49d9-8ef6-6d5c56896c94_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/79dd605d-ce01-49d9-8ef6-6d5c56896c94_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Exploring an abandoned building with vibrant graffiti and broken windows.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/7a63ff1d-a3ea-4850-ad51-0827db1dd0e9_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/7a63ff1d-a3ea-4850-ad51-0827db1dd0e9_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A scenic drive through a mountainous valley, featuring lush green fields and snow-capped peaks under a bright blue sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/9c4a3058-e079-4254-8c04-62800e74a1cf_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/9c4a3058-e079-4254-8c04-62800e74a1cf_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A steam train speeds through a rugged, mountainous landscape, leaving a trail of smoke behind.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/a104b67c-2efa-43aa-8614-a2b0bc95543a_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/a104b67c-2efa-43aa-8614-a2b0bc95543a_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A breathtaking aerial view of snow-covered mountain peaks under a clear sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/1a140ab9-7141-4a98-87f4-cb027b68404c_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/1a140ab9-7141-4a98-87f4-cb027b68404c_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a river winding through vibrant autumn foliage and rugged terrain.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/9651329f-b48d-4a38-9896-9c359b90613c_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/9651329f-b48d-4a38-9896-9c359b90613c_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A serene autumn park scene with fallen leaves and colorful trees.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/35d599d9-6ae0-4794-bcad-9cfd36eafd1c_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/35d599d9-6ae0-4794-bcad-9cfd36eafd1c_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of rugged mountains bathed in sunlight, revealing a breathtaking landscape.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/98091a76-b176-4ae1-917c-6b0b3b7141d6_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/98091a76-b176-4ae1-917c-6b0b3b7141d6_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a rocky shoreline transitioning to a sandy beach with green hills in the background.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/ce81cc6c-6383-4210-97ad-e579456a5c77_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/ce81cc6c-6383-4210-97ad-e579456a5c77_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a mountainous landscape with scattered trees and winding paths.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/eb97e5f5-dc0c-4371-b33b-1f610f5267ff_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/eb97e5f5-dc0c-4371-b33b-1f610f5267ff_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a mountainous landscape transitioning into a lush green valley under a partly cloudy sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/00ea8ac5-02d8-474a-80f1-70c335da5655_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/00ea8ac5-02d8-474a-80f1-70c335da5655_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A serene sunset scene captured from a low angle, showcasing calm waters and distant hills.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/1b1c7947-694b-4db3-a35a-32e67dab9b3e_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/1b1c7947-694b-4db3-a35a-32e67dab9b3e_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of rugged, snow-covered mountain peaks, capturing the raw beauty of nature in motion.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/3a532fcf-1edc-4955-9bd9-e3cd2710444c_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/3a532fcf-1edc-4955-9bd9-e3cd2710444c_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A thrilling dive down a rugged mountain cliffside.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/413246fa-e79a-4867-b230-110cad2ea267_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/413246fa-e79a-4867-b230-110cad2ea267_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Ocean waves crash against rugged cliffs in a dramatic aerial view.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/9defef28-31e7-4302-96b7-af66e3e8a2d0_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/9defef28-31e7-4302-96b7-af66e3e8a2d0_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A serene sunset bathes a lush, tropical beach as the camera glides along the coastline.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/e6afe530-568d-4daf-821f-9fb0c844ae9b_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/e6afe530-568d-4daf-821f-9fb0c844ae9b_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of rugged cliffs overlooking the ocean, showcasing natural beauty and dramatic terrain.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/10cb709b-f377-4d8f-92b7-1a26f59b7d25_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/10cb709b-f377-4d8f-92b7-1a26f59b7d25_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Soaring above towering cliffs, the lush green valley stretches out beneath a vibrant blue sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/119adc70-4f7a-4b24-b8db-5883eeeb829b_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/119adc70-4f7a-4b24-b8db-5883eeeb829b_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A breathtaking aerial view of rugged cliffs meeting vibrant turquoise waters under a clear blue sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/1a008689-a3e2-482c-8a4f-bd57f165fd29_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/1a008689-a3e2-482c-8a4f-bd57f165fd29_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial journey over a secluded beach and rugged cliffs, bathed in sunlight.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/1b9efa8a-74fe-437e-a1d2-117afd48ed64_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/1b9efa8a-74fe-437e-a1d2-117afd48ed64_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A dramatic coastal sunset frames rugged cliffs and crashing waves.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/30f8c8a6-b690-4105-8b78-9036e0aece6b_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/30f8c8a6-b690-4105-8b78-9036e0aece6b_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">The camera soars over rugged cliffs, revealing the dramatic interplay of land and sea under an ever-changing sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/413246fa-e79a-4867-b230-110cad2ea267_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/413246fa-e79a-4867-b230-110cad2ea267_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">The video showcases a dramatic aerial view of a rugged coastal cliff, where the sea meets the steep rock face.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/54bd546b-98db-498d-bb05-c846960a1c7c_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/54bd546b-98db-498d-bb05-c846960a1c7c_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A serene aerial view of lush green hills and a calm lake reflecting the sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/55385d4c-2827-4dd3-86e8-a192c0293f6b_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/55385d4c-2827-4dd3-86e8-a192c0293f6b_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a dramatic coastline with lush green cliffs overlooking vibrant blue waters.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/5a7b4c28-e582-4f73-bbfa-9033f4201c80_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/5a7b4c28-e582-4f73-bbfa-9033f4201c80_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A breathtaking aerial view glides along a rugged mountain ridge, showcasing majestic peaks under a clear blue sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/6440ef88-163d-4eca-9f28-011d833400fa_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/6440ef88-163d-4eca-9f28-011d833400fa_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a rugged cliff and ocean waves near a sandy beach.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/6509d5cd-4a22-4bcf-953b-1a2d6aedf698_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/6509d5cd-4a22-4bcf-953b-1a2d6aedf698_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of coastal houses and turquoise ocean waves under a vibrant sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/703609b5-7b33-497f-aa56-c1bb33442901_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/703609b5-7b33-497f-aa56-c1bb33442901_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of forested mountains with autumn colors, showcasing rugged terrain and distant peaks.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/738a2e22-64d6-4209-8e88-5a3a3c811d99_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/738a2e22-64d6-4209-8e88-5a3a3c811d99_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a towering cliff overlooking a serene coastal landscape.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/7932fef1-453f-4f3f-8aea-a10aa46ece4a_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/7932fef1-453f-4f3f-8aea-a10aa46ece4a_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of lush greenery and rugged cliffs overlooking a vibrant blue sea under a clear sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/7e7063f5-d33c-480c-b558-443fd94895e6_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/7e7063f5-d33c-480c-b558-443fd94895e6_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Rising through rugged peaks towards a dramatic sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/8701824e-1965-4cf2-b229-c6f675ffa29b_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/8701824e-1965-4cf2-b229-c6f675ffa29b_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a lush green hillside leading up to a rocky peak, set against a clear blue sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/8ac93db1-4426-40f2-9026-4aaca385ce1b_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/8ac93db1-4426-40f2-9026-4aaca385ce1b_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view soaring through rugged mountain peaks and clouds at sunrise.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/8b38bfb2-ce35-4853-9e20-91bddad5d9e2_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/8b38bfb2-ce35-4853-9e20-91bddad5d9e2_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view soaring over rugged mountain peaks under a cloudy sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/8e995c4f-9ba2-4e68-8e76-4564a9c0ceba_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/8e995c4f-9ba2-4e68-8e76-4564a9c0ceba_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of rolling green hills and distant mountains under a partly cloudy sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/9defef28-31e7-4302-96b7-af66e3e8a2d0_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/9defef28-31e7-4302-96b7-af66e3e8a2d0_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of lush green cliffs meeting crystal-clear turquoise waters along a sandy beach.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/bd0b730d-883d-4038-b7f7-a86271f68cb4_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/bd0b730d-883d-4038-b7f7-a86271f68cb4_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Speeding down a mountain trail, the rugged terrain stretches below under a clear sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/bd18ff55-7745-4cb3-89b2-bb5a368bc930_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/bd18ff55-7745-4cb3-89b2-bb5a368bc930_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a serene coastal landscape with turquoise waters and rugged cliffs.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/cea6b84d-69f2-426e-b07a-9608a2965562_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/cea6b84d-69f2-426e-b07a-9608a2965562_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view soaring through a narrow mountain pass, showcasing towering cliffs and lush greenery against a clear blue sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/d229bcb9-cabf-45eb-a89b-63d7f8f6335d_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/d229bcb9-cabf-45eb-a89b-63d7f8f6335d_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of snow-capped mountains and autumn forest partially covered by clouds.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/d8a92063-b6e5-47ce-a0e4-19b8b6a0fa5c_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/d8a92063-b6e5-47ce-a0e4-19b8b6a0fa5c_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of lush green forest transitioning into majestic mountain ranges under a partly cloudy sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/dcd384ae-1955-4857-ae78-93af1c988cad_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/dcd384ae-1955-4857-ae78-93af1c988cad_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">A majestic waterfall cascades down a rugged cliff into the sea, shrouded in mist.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/e1885cb2-2a5b-43be-9b10-48a3b586ccca_10.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/e1885cb2-2a5b-43be-9b10-48a3b586ccca_10_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of snow-covered mountains with sparse trees and clear blue skies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/e3a68925-6610-444e-9606-506798a267c5_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/e3a68925-6610-444e-9606-506798a267c5_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view soaring past rugged mountain peaks shrouded in mist.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/e6afe530-568d-4daf-821f-9fb0c844ae9b_0.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/e6afe530-568d-4daf-821f-9fb0c844ae9b_0_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of a rugged cliffside overlooking the sea under a clear sky.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <video class="result-video" autoplay muted loop playsinline>
+                    <source src="./video/eca4c4db-2c17-44ca-92c2-22f0632f98e3_5.mp4" type="video/mp4">
+                </video>
+                <div class="result-info">
+                    <div class="result-details">
+                        <div class="result-trajectory">
+                            <span class="result-label">Trajectory</span>
+                            <img src="./camera/eca4c4db-2c17-44ca-92c2-22f0632f98e3_5_extrinsic.png" alt="Camera Trajectory">
+                        </div>
+                        <div class="result-text">
+                            <span class="result-label">Prompt</span>
+                            <p class="result-prompt">Aerial view of snow-covered mountain slopes under bright sunlight.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-content">
+            <p class="footer-text">Copyright © 2026 Captain Safari Team. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
